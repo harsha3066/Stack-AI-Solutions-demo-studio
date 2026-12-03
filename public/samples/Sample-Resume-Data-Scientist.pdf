@@ -1,0 +1,63 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+4 0 obj
+<< /Length 2223 >>
+stream
+BT /F2 18 Tf 1 0 0 1 50 790 Tm (ARJUN MEHTA) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 772 Tm (Senior Data Scientist  |  Bengaluru, India  |  Notice period: 60 days) Tj ET
+BT /F1 8 Tf 1 0 0 1 50 760 Tm (SAMPLE DOCUMENT FOR DEMO PURPOSES - fictional company and details) Tj ET
+BT /F2 11 Tf 1 0 0 1 50 738 Tm (SUMMARY) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 723 Tm (Data scientist with 7 years of experience building NLP and forecasting models for retail and fintech.) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 708 Tm (Led a team of 4; shipped models that cut stock-outs by 18% and fraud losses by Rs 2.3 crore a year.) Tj ET
+BT /F2 11 Tf 1 0 0 1 50 686 Tm (EXPERIENCE) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 671 Tm (Senior Data Scientist - CartNest \(e-commerce\)) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 671 Tm (Mar 2023 - Present) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 656 Tm (  Demand forecasting across 40,000 SKUs; LLM-based product search; team lead of 4.) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 656 Tm () Tj ET
+BT /F1 10 Tf 1 0 0 1 50 641 Tm (Data Scientist - PayQuick \(fintech\)) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 641 Tm (Jul 2020 - Feb 2023) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 626 Tm (  Real-time fraud detection \(XGBoost, graph features\); credit risk scorecards.) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 626 Tm () Tj ET
+BT /F1 10 Tf 1 0 0 1 50 611 Tm (Analyst - Insight Analytics) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 611 Tm (Jun 2018 - Jun 2020) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 596 Tm (  Dashboards in PowerBI; customer churn models for telecom clients.) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 596 Tm () Tj ET
+BT /F1 10 Tf 1 0 0 1 50 581 Tm (Career break \(higher studies preparation\)) Tj ET
+BT /F1 10 Tf 1 0 0 1 430 581 Tm (Jan 2018 - May 2018) Tj ET
+BT /F2 11 Tf 1 0 0 1 50 556 Tm (SKILLS) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 541 Tm (Python, SQL, PyTorch, scikit-learn, XGBoost, LLMs and RAG, Airflow, AWS SageMaker, PowerBI, A/B testing) Tj ET
+BT /F2 11 Tf 1 0 0 1 50 519 Tm (EDUCATION) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 504 Tm (M.Tech, Computer Science - IIIT Hyderabad \(2018\)) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 489 Tm (B.Tech, Electronics - JNTU Hyderabad \(2016\)) Tj ET
+BT /F2 11 Tf 1 0 0 1 50 467 Tm (CERTIFICATIONS) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 452 Tm (AWS Certified Machine Learning - Specialty \(2024\)) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000211 00000 n 
+0000002486 00000 n 
+0000002622 00000 n 
+trailer
+<< /Size 7 /Root 6 0 R >>
+startxref
+2671
+%%EOF

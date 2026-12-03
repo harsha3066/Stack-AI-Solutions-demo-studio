@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Stack AI Solutions palette (from stackaisolutions.com, dark theme) */
+@theme {
+  --color-brand-50: #eef5fc;
+  --color-brand-100: #dceaf9;
+  --color-brand-200: #bdd7f3;
+  --color-brand-300: #a3c8f0;
+  --color-brand-400: #78aee9;
+  --color-brand-500: #4f8fd6;
+  --color-brand-600: #2f6bb4;
+  --color-brand-700: #24578f;
+  --color-brand-800: #213650;
+  --color-brand-900: #0f1824;
+  --color-night: #0a0a0b;
+  --color-paper: #121214;
+  --color-fog: #1a1a1d;
+  --color-mist: #242427;
+  --color-graphite: #333337;
+  --color-fg: #f5f5f6;
+  --color-fg-muted: #c6c7cb;
+  --color-fg-faint: #8c8e94;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(900px 520px at 78% -8%, rgb(47 107 180 / 0.22), transparent 65%),
+    radial-gradient(700px 420px at 0% 0%, rgb(120 174 233 / 0.06), transparent 60%),
+    #0a0a0b;
+  color: #f5f5f6;
+}
+
+/* Faint grid like the website hero */
+.brand-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(70% 70% at 60% 30%, black, transparent 75%);
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-mist bg-paper/70 backdrop-blur-sm;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-semibold text-night transition hover:bg-[#d6d7da] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-graphite bg-transparent px-4 py-2 text-fg transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium;
+  }
+  .input {
+    @apply w-full rounded-xl border border-mist bg-night/60 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-400/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400;
+  }
+}
+
+/* Voice orb */
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes orb-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes orb-spin {
+  to { transform: rotate(360deg); }
+}
+.orb-idle { animation: orb-breathe 4s ease-in-out infinite; }
+.orb-listening { animation: orb-breathe 1.2s ease-in-out infinite; }
+.orb-speaking { animation: orb-breathe 0.45s ease-in-out infinite; }
+.orb-ring { animation: orb-ring 1.6s ease-out infinite; }
+.orb-thinking { animation: orb-spin 1.2s linear infinite; }
+
+/* Typing dots */
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+.dot { animation: blink 1.4s infinite both; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* WhatsApp wallpaper */
+.wa-wallpaper {
+  background-color: #0b141a;
+  background-image: radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* WhatsApp light theme: cream chat wallpaper with a faint doodle-dot pattern */
+.wa-wallpaper-light {
+  background-color: #efeae2;
+  background-image:
+    radial-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    radial-gradient(rgb(0 128 105 / 0.05) 1.5px, transparent 1.5px);
+  background-size: 22px 22px, 58px 58px;
+  background-position: 0 0, 11px 17px;
+}
+
+@keyframes ring-shake {
+  0%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(-12deg); }
+  20%, 40% { transform: rotate(12deg); }
+  60% { transform: rotate(0); }
+}
+.ring-shake { animation: ring-shake 1.2s ease-in-out infinite; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.5); }
+  100% { box-shadow: 0 0 0 22px rgb(34 197 94 / 0); }
+}
+.pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.03) 0%, rgb(255 255 255 / 0.09) 50%, rgb(255 255 255 / 0.03) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s linear infinite;
+}

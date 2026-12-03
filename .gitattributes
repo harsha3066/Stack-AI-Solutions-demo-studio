@@ -1,0 +1,16 @@
+# Keep source files with LF line endings on every OS.
+* text=auto eol=lf
+
+# Binary files: never touch their bytes.
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.mp3  binary
+*.mp4  binary
+*.wav  binary
+*.woff binary
+*.woff2 binary

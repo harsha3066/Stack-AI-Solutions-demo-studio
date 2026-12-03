@@ -1,0 +1,114 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+4 0 obj
+<< /Length 3973 >>
+stream
+BT /F2 14 Tf 1 0 0 1 50 790 Tm (SUNRISE BANK - ACCOUNT STATEMENT) Tj ET
+BT /F1 8 Tf 1 0 0 1 50 772 Tm (SAMPLE DOCUMENT FOR DEMO PURPOSES - fictional company and details) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 750 Tm (Account holder: Kavya Reddy) Tj ET
+BT /F1 10 Tf 1 0 0 1 320 750 Tm (Account no: XXXX XXXX 4821) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 735 Tm (Account type: Savings) Tj ET
+BT /F1 10 Tf 1 0 0 1 320 735 Tm (Branch: Banjara Hills, Hyderabad) Tj ET
+BT /F1 10 Tf 1 0 0 1 50 720 Tm (Statement period: 01 Nov 2026 - 30 Nov 2026) Tj ET
+BT /F1 10 Tf 1 0 0 1 320 720 Tm (Currency: INR) Tj ET
+0.6 w 50 704 m 545 704 l S
+BT /F2 10 Tf 1 0 0 1 50 692 Tm (Date) Tj ET
+BT /F2 10 Tf 1 0 0 1 110 692 Tm (Description) Tj ET
+BT /F2 10 Tf 1 0 0 1 330 692 Tm (Debit) Tj ET
+BT /F2 10 Tf 1 0 0 1 400 692 Tm (Credit) Tj ET
+BT /F2 10 Tf 1 0 0 1 470 692 Tm (Balance) Tj ET
+0.6 w 50 685 m 545 685 l S
+BT /F1 9 Tf 1 0 0 1 50 673 Tm (01 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 673 Tm (Opening balance) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 673 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 400 673 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 673 Tm (42,350.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 659 Tm (01 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 659 Tm (Salary - Brightline Technologies) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 659 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 400 659 Tm (1,20,000.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 470 659 Tm (1,62,350.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 645 Tm (02 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 645 Tm (Rent - UPI to Ramesh Gupta) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 645 Tm (35,000.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 645 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 645 Tm (1,27,350.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 631 Tm (05 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 631 Tm (SIP - Mutual fund) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 631 Tm (10,000.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 631 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 631 Tm (1,17,350.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 617 Tm (07 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 617 Tm (Card - Amazon) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 617 Tm (4,899.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 617 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 617 Tm (1,12,451.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 603 Tm (10 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 603 Tm (EMI - Car loan) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 603 Tm (18,250.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 603 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 603 Tm (94,201.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 589 Tm (14 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 589 Tm (UPI - Swiggy) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 589 Tm (1,240.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 589 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 589 Tm (92,961.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 575 Tm (18 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 575 Tm (NEFT - Unknown beneficiary QX Traders) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 575 Tm (48,000.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 575 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 575 Tm (44,961.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 561 Tm (21 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 561 Tm (Electricity bill) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 561 Tm (2,310.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 561 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 561 Tm (42,651.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 547 Tm (25 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 547 Tm (Interest credit) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 547 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 400 547 Tm (312.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 470 547 Tm (42,963.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 533 Tm (28 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 533 Tm (ATM withdrawal) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 533 Tm (6,000.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 400 533 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 533 Tm (36,963.00) Tj ET
+BT /F1 9 Tf 1 0 0 1 50 519 Tm (30 Nov) Tj ET
+BT /F1 9 Tf 1 0 0 1 110 519 Tm (Closing balance) Tj ET
+BT /F1 9 Tf 1 0 0 1 330 519 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 400 519 Tm () Tj ET
+BT /F1 9 Tf 1 0 0 1 470 519 Tm (36,963.00) Tj ET
+0.6 w 50 513 m 545 513 l S
+BT /F2 9 Tf 1 0 0 1 50 501 Tm (Total debits: 1,25,699.00) Tj ET
+BT /F2 9 Tf 1 0 0 1 250 501 Tm (Total credits: 1,20,312.00) Tj ET
+BT /F2 9 Tf 1 0 0 1 430 501 Tm (Closing: 36,963.00) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000211 00000 n 
+0000004236 00000 n 
+0000004372 00000 n 
+trailer
+<< /Size 7 /Root 6 0 R >>
+startxref
+4421
+%%EOF
