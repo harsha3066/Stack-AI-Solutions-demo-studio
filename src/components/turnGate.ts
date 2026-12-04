@@ -4,8 +4,9 @@
 //
 // How it works:
 //  - Loudness: the client sits close to the mic, so their voice is much louder than a TV or a conversation
-//    across the room. The gate learns the client's level from accepted turns (it follows the loudest voice)
-//    and ignores turns far quieter than that.
+//    across the room. The gate learns the client's level from their recent turns (the median of the last few,
+//    so one loud laugh, cough or echo doesn't raise the bar) and ignores turns far quieter than that.
+//    A turn that is clearly loud (someone right at the mic) is never treated as background.
 //  - Words: turns with no letters, only filler sounds ("um", "hmm"), sound tags ("[music]"),
 //    or very low recognition confidence are ignored.
 
@@ -15,14 +16,17 @@ export type GateDecision = { accept: boolean; reason?: "background" | "too-quiet
 const FILLER = /^(u+h+|u+m+|h+m+|m+|a+h+|o+h+|e+r+m*|huh|uh-huh|mm-hmm|hm+|ha+|ah+)$/i;
 
 export const GATE = {
-  /** A turn quieter than this share of the client's voice level is treated as background. */
+  /** A turn quieter than this share of the client's usual voice level is treated as background (a TV across the
+   *  room measured 0.2-0.33 of a normal voice in the bench). */
   backgroundRatio: 0.35,
+  /** At or above this level the speaker is right at the mic: never background. */
+  nearLevel: 0.06,
   /** Below this absolute level (RMS of 16-bit PCM scaled to 0..1) nothing counts as the client. */
   minLevel: 0.004,
-  /** Average word confidence needed for very short turns (1-2 words). */
-  minShortConfidence: 0.6,
+  /** Average word confidence needed for very short turns (1-2 words), e.g. "yes", "okay", "Tuesday". */
+  minShortConfidence: 0.45,
   /** Average word confidence needed for any turn. */
-  minConfidence: 0.4,
+  minConfidence: 0.3,
 };
 
 /** 90th-percentile loudness of the audio frames that belong to a turn (ignores the quiet gaps between words). */
@@ -51,9 +55,25 @@ export function averageConfidence(words: GateWord[] | undefined): number | null 
 export class TurnGate {
   /** Learned loudness of the client's voice (null until the first accepted turn). */
   clientLevel: number | null = null;
+  private recent: number[] = []; // levels of the last few accepted turns
 
   reset() {
     this.clientLevel = null;
+    this.recent = [];
+  }
+
+  /** Far quieter than the client's own voice (and not loud in itself): a TV or people across the room. */
+  isBackground(level: number): boolean {
+    return this.clientLevel !== null && level > 0 && level < GATE.nearLevel && level < this.clientLevel * GATE.backgroundRatio;
+  }
+
+  private learn(level: number) {
+    if (level <= 0) return;
+    // One loud moment (a laugh, a shout) raises the bar only a little: each turn counts at most 1.3x the current level.
+    const capped = this.clientLevel === null ? level : Math.min(level, this.clientLevel * 1.3);
+    this.recent = [...this.recent, capped].slice(-5);
+    const sorted = [...this.recent].sort((a, b) => a - b);
+    this.clientLevel = sorted[Math.floor(sorted.length / 2)]; // median of the last few turns: the client's usual voice
   }
 
   check(text: string, words: GateWord[] | undefined, level: number): GateDecision {
@@ -64,11 +84,8 @@ export class TurnGate {
       return { accept: false, reason: "low-confidence", level };
     }
     if (level > 0 && level < GATE.minLevel) return { accept: false, reason: "too-quiet", level };
-    if (this.clientLevel !== null && level > 0 && level < this.clientLevel * GATE.backgroundRatio) {
-      return { accept: false, reason: "background", level };
-    }
-    // Learn the client's level: jump up to a louder voice at once, drift down slowly.
-    if (level > 0) this.clientLevel = this.clientLevel === null || level > this.clientLevel ? level : this.clientLevel * 0.85 + level * 0.15;
+    if (this.isBackground(level)) return { accept: false, reason: "background", level };
+    this.learn(level);
     return { accept: true, level };
   }
 

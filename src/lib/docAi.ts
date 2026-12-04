@@ -96,7 +96,7 @@ async function analyzeWithClaude(input: AnalyzeInput, language: string, hint: st
   const needsReadText = !input.text; // photos and scanned PDFs: also return the text, for questions later
   if (input.pdfBase64) {
     content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: input.pdfBase64 }, title: input.name });
-    coverage = input.pages ? `all ${input.pages} page${input.pages > 1 ? "s" : ""}` : "the whole PDF";
+    coverage = input.pages && input.pages > 1 ? `all ${input.pages} pages` : "the whole PDF";
   } else if (input.imageDataUrl) {
     const m = input.imageDataUrl.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/);
     if (!m) throw new Error("Photos must be JPG, PNG or WebP.");
@@ -106,7 +106,7 @@ async function analyzeWithClaude(input: AnalyzeInput, language: string, hint: st
     const text = (input.text ?? "").trim();
     if (!text) throw new Error("The document is empty.");
     content.push({ type: "text", text: `File: ${input.name}\n\n${text.slice(0, MAX_TEXT_CHARS)}` });
-    coverage = text.length > MAX_TEXT_CHARS ? `the first ${Math.round(MAX_TEXT_CHARS / 1000)}k characters` : input.pages ? `all ${input.pages} pages` : "the whole document";
+    coverage = text.length > MAX_TEXT_CHARS ? `the first ${Math.round(MAX_TEXT_CHARS / 1000)}k characters` : input.pages && input.pages > 1 ? `all ${input.pages} pages` : "the whole document";
   }
   content.push({
     type: "text",
@@ -197,7 +197,7 @@ async function analyzeWithGroq(input: AnalyzeInput, language: string, hint: stri
   return finish({
     ...(parseJsonLoose<Partial<DocAnalysis>>(raw) ?? {}),
     engine: "Groq (free tier)",
-    coverage: partial ? `only the first ${pagesSeen ? `${pagesSeen} pages` : "part"} (add a Claude key to read everything)` : input.pages ? `all ${input.pages} pages` : "the whole document",
+    coverage: partial ? `only the first ${pagesSeen ? `${pagesSeen} pages` : "part"}` : input.pages ? `all ${input.pages} pages` : "the whole document",
   });
 }
 

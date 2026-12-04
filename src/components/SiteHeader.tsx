@@ -12,8 +12,7 @@ export const BOOK_A_CALL = "https://www.stackaisolutions.com/appointment";
 
 const LINKS = [
   { href: "/demos/whatsapp", label: "WhatsApp" },
-  { href: "/demos/voice-chat", label: "Voice Chat" },
-  { href: "/demos/voice-agent", label: "Call Agents" },
+  { href: "/demos/voice-agent", label: "Voice Agent" },
   { href: "/demos/email", label: "Email Summarizer" },
   { href: "/demos/document", label: "Documents" },
 ];

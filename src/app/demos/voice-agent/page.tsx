@@ -137,7 +137,7 @@ export default function VoiceAgentDemo() {
 
   return (
     <DemoShell
-      title="AI Call Agents"
+      title="AI Voice Agent"
       subtitle="Voice agents that answer incoming calls and make outbound calls, then write the CRM notes automatically."
       badges={<ModeBadge status={status} />}
       howItWorks={{

@@ -4,12 +4,13 @@
 // The mic is captured with an AudioWorklet, converted to 16 kHz 16-bit PCM and sent in ~50 ms chunks.
 // AssemblyAI returns partial transcripts while you talk and a final one when it detects the end of your turn.
 //
-// Only the client's voice should count, so noise is handled in four layers:
+// Only the client's voice should count, so noise is handled in layers:
 //  1. Browser: echo cancellation + noise suppression (+ voice isolation where supported), auto-gain off.
 //  2. Filters: high-pass (cuts door thumps, table knocks, AC hum) and low-pass (cuts hiss) before sending.
-//  3. AssemblyAI: "voice focus" (near-field) keeps the closest voice and suppresses background sound.
+//  3. AssemblyAI's own speech detection: in the bench, music, table taps and a door slam gave no words at all.
 //  4. Turn gate (turnGate.ts): ignores turns much quieter than the client (TV, people across the room),
 //     filler sounds and low-confidence words.
+// AssemblyAI's "voice focus" is NOT used: after one loud moment it silently dropped the caller's softer replies.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type GateDecision, type GateWord, TurnGate, turnLevel } from "./turnGate";
@@ -34,8 +35,7 @@ export function assemblySupports(lang: string) {
 }
 
 function wsParams(lang: string, keyterms?: string[]) {
-  // voice_focus=near-field: keep the voice closest to the mic, suppress background sound and far voices.
-  const p = new URLSearchParams({ sample_rate: String(TARGET_RATE), encoding: "pcm_s16le", voice_focus: "near-field" });
+  const p = new URLSearchParams({ sample_rate: String(TARGET_RATE), encoding: "pcm_s16le" });
   // The business's own names, places and terms (doctor names, areas, products) so they are spelled right.
   if (keyterms?.length) p.set("keyterms_prompt", JSON.stringify(keyterms.slice(0, 100)));
   if (lang.startsWith("hi")) {
@@ -55,6 +55,8 @@ export type AssemblyCallbacks = {
   onFinal: (text: string, endedAt: number) => void;
   /** A turn that was ignored (background voice, filler sound, low confidence). */
   onIgnored?: (text: string, decision: GateDecision) => void;
+  /** Is this finished turn the agent's own voice picked up by the mic? Such turns are dropped before the gate. */
+  isEcho?: (text: string) => boolean;
 };
 
 type TurnMsg = { type?: string; transcript?: string; end_of_turn?: boolean; turn_order?: number; words?: GateWord[]; error?: string };
@@ -161,6 +163,8 @@ export function useAssemblyStream(cb: AssemblyCallbacks) {
               const level = turnLevel(levelsRef.current);
               levelsRef.current = [];
               cbRef.current.onPartial?.("", false);
+              // The agent's own voice through the speakers: drop it before the gate learns its loudness.
+              if (cbRef.current.isEcho?.(text)) return;
               const decision = gateRef.current.check(text, msg.words, level);
               if (decision.accept) cbRef.current.onFinal(text, performance.now());
               else cbRef.current.onIgnored?.(text, decision);

@@ -268,7 +268,7 @@ export function useSpeech(lang: string, gender: VoiceGender = "female", scenario
           }
           // A turn far quieter than the client's own voice is background (TV, people nearby): skip it.
           const level = turnLevel(voicedLevels);
-          if (gateRef.current.clientLevel !== null && level < gateRef.current.clientLevel * 0.35) {
+          if (gateRef.current.isBackground(level)) {
             setInterim("");
             return resolve("");
           }

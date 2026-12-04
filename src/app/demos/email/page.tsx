@@ -1,14 +1,12 @@
 "use client";
 
-// Email Summarizer: pick an email from the sample inbox or YOUR mailbox (Gmail sign-in or IMAP, read-only),
-// paste or upload one, and the AI returns a summary, key points, action items, deadlines, priority and a
+// Email Summarizer: pick an email from the sample inbox, paste or upload one, and the AI returns a summary, key points, action items, deadlines, priority and a
 // phishing check. It also suggests replies and writes emails from your notes, in the tone and length you choose.
 // "Summarize inbox" turns the whole inbox into a short daily digest.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DemoShell } from "@/components/DemoShell";
 import { EmailWriter } from "@/components/email/EmailWriter";
-import { type LoadedEmail, MailboxPanel } from "@/components/email/MailboxPanel";
 import { postJson } from "@/lib/client";
 import type { Email, EmailSummary, InboxDigest } from "@/lib/emailAi";
 import { SAMPLE_EMAILS } from "@/lib/sampleEmails";
@@ -29,16 +27,6 @@ const LENGTHS = [
   { id: "medium", label: "Medium" },
   { id: "detailed", label: "Detailed" },
 ];
-
-/** "9:12 AM" for today, "Tue" this week, otherwise "2 Dec". */
-function timeLabel(iso?: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  if (now.getTime() - d.getTime() < 6 * 86_400_000) return d.toLocaleDateString([], { weekday: "short" });
-  return d.toLocaleDateString([], { day: "numeric", month: "short" });
-}
 
 const PRIORITY_STYLE: Record<EmailSummary["priority"], string> = {
   high: "border-red-400/40 bg-red-500/15 text-red-300",
@@ -97,8 +85,6 @@ export default function EmailDemo() {
   const [language, setLanguage] = useState("English");
   const [tone, setTone] = useState("formal");
   const [length, setLength] = useState("medium");
-  const [source, setSource] = useState<"sample" | "mine">("sample");
-  const [account, setAccount] = useState("");
   const [writingNew, setWritingNew] = useState(false);
   const [summaries, setSummaries] = useState<Record<string, EmailSummary>>({});
   const [loading, setLoading] = useState<string | null>(null);
@@ -112,39 +98,6 @@ export default function EmailDemo() {
   const selected = inbox.find((e) => e.id === selectedId) ?? inbox[0];
   const key = (id: string) => `${id}|${language}|${tone}|${length}`;
 
-  // Back from "Sign in with Google": switch to My mailbox (or show why sign-in failed).
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    const err = q.get("mail_error");
-    const connected = q.get("connected");
-    if (!err && !connected) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    // Deferred so it isn't a synchronous state update inside the effect.
-    setTimeout(() => {
-      if (connected) switchSource("mine");
-      if (err) setError(err);
-    }, 0);
-  }, []);
-
-  function switchSource(next: "sample" | "mine") {
-    setSource(next);
-    setDigest(null);
-    setWritingNew(false);
-    setComposing(false);
-    const list = next === "sample" ? SAMPLE_EMAILS : [];
-    setInbox(list);
-    setSelectedId(list[0]?.id ?? "");
-    if (next === "sample") setAccount("");
-  }
-
-  function onMailboxLoaded(emails: LoadedEmail[], acct: string) {
-    const list: InboxEmail[] = emails.map((e) => ({ ...e, time: timeLabel(e.receivedAt) }));
-    setInbox(list);
-    setAccount(acct);
-    setSelectedId(list[0]?.id ?? "");
-    setDigest(null);
-    setWritingNew(false);
-  }
   const summary = selected ? summaries[key(selected.id)] : undefined;
 
   function open(id: string) {
@@ -209,7 +162,7 @@ export default function EmailDemo() {
   return (
     <DemoShell
       title="Email Summarizer"
-      subtitle="Load your own inbox (Gmail or any IMAP mailbox) or use the sample one. Get summaries, action items and deadlines, spot phishing, get reply suggestions, and have emails written from your notes in the tone and length you want."
+      subtitle="Use the sample inbox, or paste or upload any email. Get summaries, action items and deadlines, spot phishing, get reply suggestions, and have emails written from your notes in the tone and length you want."
     >
       {/* Toolbar */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -245,7 +198,7 @@ export default function EmailDemo() {
           </select>
         </label>
         <span className="text-xs text-fg-faint">
-          {source === "sample" ? "Sample inbox with fictional emails." : account ? `Your mailbox: ${account} (read-only).` : "Connect your mailbox on the left."} Nothing is stored.
+          Sample inbox with fictional emails. Nothing is stored.
         </span>
       </div>
 
@@ -314,25 +267,9 @@ export default function EmailDemo() {
         {/* Inbox */}
         <aside className="card flex max-h-[760px] flex-col overflow-hidden">
           <div className="flex items-center justify-between border-b border-mist px-4 py-3">
-            <div className="flex rounded-full border border-mist p-0.5 text-xs">
-              {(
-                [
-                  ["sample", "Sample inbox"],
-                  ["mine", "My mailbox"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => switchSource(id)}
-                  className={`rounded-full px-3 py-1 transition ${source === id ? "bg-fg font-medium text-night" : "text-fg-muted hover:text-fg"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <span className="text-sm font-semibold text-fg">Inbox</span>
             <span className="text-xs text-fg-faint">{inbox.filter((e) => e.unread).length} unread</span>
           </div>
-          {source === "mine" && <MailboxPanel onLoaded={onMailboxLoaded} onError={setError} />}
           <div className="flex gap-2 border-b border-mist p-3">
             <button
               onClick={() => {
@@ -360,7 +297,7 @@ export default function EmailDemo() {
           <ul className="flex-1 overflow-y-auto">
             {!inbox.length && (
               <li className="p-5 text-center text-sm text-fg-faint">
-                {source === "mine" ? "Load your emails above to see them here." : "No emails."}
+                No emails.
               </li>
             )}
             {inbox.map((e) => {
@@ -566,7 +503,7 @@ export default function EmailDemo() {
           ) : (
             <div className="flex min-h-[360px] flex-col items-center justify-center gap-2 text-center text-sm text-fg-faint">
               <span className="text-3xl">📭</span>
-              {source === "mine" ? "Connect and load your mailbox on the left, or write a new email." : "Pick an email on the left."}
+              Pick an email on the left.
             </div>
           )}
         </section>

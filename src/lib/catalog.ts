@@ -8,17 +8,9 @@ export const LIVE_DEMOS = [
     accent: "from-brand-600/20 to-transparent",
   },
   {
-    href: "/demos/voice-chat",
-    icon: "🎙️",
-    title: "AI Voice Chat",
-    pitch: "Talk hands-free to a voice assistant for a hospital, bank, school, store, farm, property, travel or plant, in English, Hindi or Telugu.",
-    tags: ["8 industries", "Websites & apps", "Multilingual"],
-    accent: "from-brand-600/20 to-transparent",
-  },
-  {
     href: "/demos/voice-agent",
     icon: "📞",
-    title: "AI Call Agents",
+    title: "AI Voice Agent",
     pitch: "Inbound business lines and outbound reminder, sales and alert calls for our 8 industries, with automatic CRM notes.",
     tags: ["Inbound", "Outbound", "8 industries", "Call summaries"],
     accent: "from-brand-600/20 to-transparent",
@@ -54,10 +46,6 @@ export const NEXT_DEMOS: { group: string; items: { name: string; fit: string }[]
   {
     group: "Creative",
     items: [
-      { name: "Image generation (ads, product shots)", fit: "Marketing, ecommerce" },
-      { name: "Animated explainer videos", fit: "Training, marketing" },
-      { name: "AI voiceover & voice cloning", fit: "Media, e-learning" },
-      { name: "Product photo studio (background swap)", fit: "Ecommerce" },
       { name: "Ad copy & social post generator", fit: "Marketing" },
     ],
   },
@@ -74,7 +62,6 @@ export const NEXT_DEMOS: { group: string; items: { name: string; fit: string }[]
     items: [
       { name: "Webcam object & defect detection", fit: "Manufacturing, retail" },
       { name: "Crop disease detection from photo", fit: "AgriTech" },
-      { name: "Browser task agent (Stack Browser)", fit: "Operations" },
       { name: "Sales research & lead-gen agent", fit: "B2B sales" },
     ],
   },

@@ -250,8 +250,9 @@ export default function DocumentDemo() {
 
   function exportJson() {
     if (!result || !doc) return;
-    const { readText: _ignored, ...data } = result;
+    const { readText: _ignored, engine: _engine, ...data } = result; // the AI model isn't part of the export
     void _ignored;
+    void _engine;
     download(`${doc.name.replace(/\.[^.]+$/, "")}-extracted.json`, JSON.stringify({ file: doc.name, ...data }, null, 2), "application/json");
   }
 
@@ -536,7 +537,7 @@ export default function DocumentDemo() {
                 {phase === "reading"
                   ? "Opening the document…"
                   : claude
-                    ? `Claude is reading ${doc?.pages ? `all ${doc.pages} page${doc.pages > 1 ? "s" : ""}` : "the whole document"} and analysing it (usually 15-40 seconds)…`
+                    ? `Reading ${doc?.pages && doc.pages > 1 ? `all ${doc.pages} pages` : "the whole document"} and analysing it (usually 15-40 seconds)…`
                     : "Extracting fields and analysing…"}
               </div>
               <div className="shimmer h-8 rounded-lg" />
@@ -563,12 +564,7 @@ export default function DocumentDemo() {
                   </div>
                 </div>
                 <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">{result.summary}</p>
-                {result.engine && (
-                  <p className="mt-2 text-xs text-fg-faint">
-                    Read by {result.engine}
-                    {result.coverage ? ` · ${result.coverage}` : ""}
-                  </p>
-                )}
+                {result.coverage && <p className="mt-2 text-xs text-fg-faint">Analysed {result.coverage}</p>}
               </div>
 
               {result.overview && (

@@ -1,7 +1,7 @@
 "use client";
 
 // Hands-free voice loop: listen -> send to the agent -> speak the reply -> listen again.
-// Shared by the Voice Chat demo and the inbound/outbound Call Agent demo.
+// Used by the inbound/outbound Voice Agent demo (and the archived Voice Chat demo).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseReply, postJson, sendChat } from "@/lib/client";
@@ -125,6 +125,9 @@ export function useVoiceConversation(opts: {
   const bargedRef = useRef(false);
   const bargeWordsRef = useRef(""); // words caught while the caller talked over the agent (non-AssemblyAI calls)
 
+  // While the agent talks, anything that mostly repeats its words is its own voice. Right after it stops, only a
+  // clear repeat (3+ words, mostly the agent's) counts: short answers that reuse the agent's words ("Cardiology",
+  // "Tomorrow works") are the caller answering, not an echo.
   const isEcho = useCallback((heard: string) => {
     const words = (t: string) =>
       t
@@ -132,16 +135,20 @@ export function useVoiceConversation(opts: {
         .replace(/[^\p{L}\p{N}\s]/gu, " ")
         .split(/\s+/)
         .filter((w) => w.length > 1);
-    const recentAgent = agentSpeakingRef.current || Date.now() - agentEndedAtRef.current < 2500;
-    if (!recentAgent) return false;
+    const speaking = agentSpeakingRef.current;
+    if (!speaking && Date.now() - agentEndedAtRef.current > 1500) return false;
     const heardWords = words(heard);
-    if (!heardWords.length) return true;
+    if (!heardWords.length) return speaking;
+    if (!speaking && heardWords.length < 3) return false;
     const agentWords = new Set(words(agentLineRef.current));
-    return heardWords.filter((w) => agentWords.has(w)).length / heardWords.length >= 0.6;
+    return heardWords.filter((w) => agentWords.has(w)).length / heardWords.length >= (speaking ? 0.6 : 0.75);
   }, []);
+  const lastPartialAtRef = useRef(0); // when the caller's words last arrived (live), so silence isn't declared mid-sentence
 
   const assembly = useAssemblyStream({
+    isEcho: (text) => isEcho(text),
     onPartial: (text, bargeOk) => {
+      if (text) lastPartialAtRef.current = Date.now();
       // The caller starts talking while the agent speaks: stop the agent and listen.
       if (text && agentSpeakingRef.current && !bargedRef.current && bargeOk && !isEcho(text)) {
         bargedRef.current = true;
@@ -193,10 +200,14 @@ export function useVoiceConversation(opts: {
       waiterRef.current = resolve;
       // The caller already started talking over the agent: answer once they finish.
       if (bufferRef.current) scheduleDelivery(bufferRef.current);
-      // Nobody spoke for a while: report silence (the loop counts silent turns).
-      setTimeout(() => {
-        if (waiterRef.current === resolve && !bufferRef.current && !mergeTimerRef.current) deliver();
-      }, 12_000);
+      // Nobody spoke for a while: report silence (the loop counts silent turns). Never while words are still
+      // arriving: that would wipe what the caller is saying from the live transcript.
+      const checkSilence = () => {
+        if (waiterRef.current !== resolve || bufferRef.current || mergeTimerRef.current) return;
+        if (Date.now() - lastPartialAtRef.current < 4000) return void setTimeout(checkSilence, 2000);
+        deliver();
+      };
+      setTimeout(checkSilence, 12_000);
     });
   }, [assembly, deliver, ensureStream, scheduleDelivery]);
 

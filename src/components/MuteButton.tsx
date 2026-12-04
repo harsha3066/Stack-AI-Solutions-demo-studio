@@ -1,7 +1,7 @@
 "use client";
 
-// Mute / unmute the caller's microphone during Voice Chat and Call Agent calls.
-// "round" matches the phone-style end-call button; "pill" sits next to the other buttons in Voice Chat.
+// Mute / unmute the caller's microphone during Voice Agent calls.
+// "round" matches the phone-style end-call button; "pill" is a smaller inline version (used by the archived Voice Chat).
 
 function MicIcon({ off, className = "h-6 w-6" }: { off: boolean; className?: string }) {
   return (

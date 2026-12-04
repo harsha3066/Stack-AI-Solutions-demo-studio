@@ -22,20 +22,10 @@ export function useStatus() {
   return status;
 }
 
-/** "claude-haiku-5-5" -> "Claude Haiku 5.5"; other providers show provider · model. */
-function modelLabel(provider: string, model: string) {
-  const m = model.match(/^claude-([a-z]+)-(\d+)-(\d+)/);
-  if (m) return `Claude ${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}.${m[3]}`;
-  return `${provider} · ${model}`;
-}
-
 export function ModeBadge({ status }: { status: Status | null }) {
-  if (!status) return null;
-  return status.llm ? (
-    <span className="badge border-emerald-400/30 bg-emerald-400/10 text-emerald-300" title={`Model: ${status.llm.model}`}>
-      ● Live AI · {modelLabel(status.llm.provider, status.llm.model)}
-    </span>
-  ) : (
+  // Connected: show nothing (the model in use isn't shown to visitors). Only a missing key is flagged.
+  if (!status || status.llm) return null;
+  return (
     <span
       className="badge border-red-400/30 bg-red-400/10 text-red-300"
       title="Add ANTHROPIC_API_KEY to .env.local and save it."

@@ -8,6 +8,8 @@
 import { Fragment, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DemoShell, useStatus } from "@/components/DemoShell";
 import { DemoScripts } from "@/components/DemoScripts";
+import { PhoneFrame } from "@/components/PhoneFrame";
+import { QrShare } from "@/components/QrShare";
 import { StackAvatar } from "@/components/Logo";
 import { useDictation } from "@/components/useDictation";
 import { parseReply, sendChat, timeNow } from "@/lib/client";
@@ -473,9 +475,10 @@ export default function WhatsAppDemo() {
     <DemoShell
       title="WhatsApp AI Assistant"
       subtitle="A WhatsApp-style chat with the Stack AI Assistant. Tap an industry to see what we built and try a sample assistant for it."
+      badges={<QrShare path="/demos/whatsapp" title="Try the assistant on your phone" />}
     >
       {/* Industry buttons: each starts a conversation about that industry only */}
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <div className="mb-5 flex flex-wrap justify-center gap-2">
         {DEMO_SCRIPTS.map((b) => (
           <button
             key={b.label}
@@ -489,22 +492,33 @@ export default function WhatsAppDemo() {
           </button>
         ))}
       </div>
-      <div className="relative flex h-[calc(100vh-250px)] min-h-[600px] overflow-hidden rounded-xl border border-[#008069]/40 bg-[#0b141a] text-[#e9edef] shadow-2xl shadow-black/60">
+      <PhoneFrame>
+      <div className="relative flex h-full overflow-hidden bg-[#0b141a] text-[#e9edef]">
         {/* ---------- Conversation ---------- */}
         <section className="flex min-w-0 flex-1 flex-col">
-          <header className="relative flex h-[59px] items-center gap-3 bg-[#008069] px-4 text-white">
-            <button onClick={() => setShowInfo((v) => !v)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-              <Avatar size={40} />
+          <header className="relative flex h-[58px] shrink-0 items-center gap-1 bg-[#008069] pl-1 pr-2 text-white">
+            <span className="flex h-9 w-7 items-center justify-center" aria-hidden>
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </span>
+            <button onClick={() => setShowInfo((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+              <Avatar size={38} />
               <div className="min-w-0">
-                <div className="truncate text-[16px]">{ASSISTANT.business}</div>
-                <div className="truncate text-[13px] text-white/80">
+                <div className="truncate text-[16px] font-medium leading-tight">{ASSISTANT.business}</div>
+                <div className="truncate text-[12.5px] leading-tight text-white/80">
                   {typing ? "typing…" : focusLabel ? `online · ${focusLabel.replace(/^\S+\s/, "")} demo` : "online"}
                 </div>
               </div>
             </button>
-            <div className="flex gap-5 text-lg text-white">
-              <span title="Search">🔍</span>
-              <button onClick={() => setMenuOpen((v) => !v)} aria-label="Menu">
+            <div className="flex items-center gap-4 text-white">
+              <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="currentColor" aria-hidden>
+                <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8A2.5 2.5 0 0 1 16 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-8A2.5 2.5 0 0 1 3 16.5v-9Zm14.5 2.3 3.3-2.2a.8.8 0 0 1 1.2.7v7.4a.8.8 0 0 1-1.2.7l-3.3-2.2V9.8Z" />
+              </svg>
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+                <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1l-2.22 2.23Z" />
+              </svg>
+              <button onClick={() => setMenuOpen((v) => !v)} aria-label="Menu" className="px-1 text-xl leading-none">
                 ⋮
               </button>
             </div>
@@ -547,7 +561,7 @@ export default function WhatsAppDemo() {
               const file = e.dataTransfer.files?.[0];
               if (file) attachFile(file);
             }}
-            className={`wa-wallpaper relative flex-1 space-y-1.5 overflow-y-auto px-[4%] py-4 ${dragOver ? "outline-dashed outline-2 -outline-offset-8 outline-[#00a884]" : ""}`}
+            className={`wa-wallpaper relative flex-1 space-y-1.5 overflow-y-auto px-3 py-3 [scrollbar-width:none] ${dragOver ? "outline-dashed outline-2 -outline-offset-8 outline-[#00a884]" : ""}`}
           >
             {dragOver && (
               <div className="pointer-events-none sticky top-1/3 z-10 mx-auto w-fit rounded-lg bg-[#00a884] px-4 py-2 text-sm font-medium text-white shadow-lg">
@@ -572,7 +586,7 @@ export default function WhatsAppDemo() {
                       setActionsFor(m.id);
                     }}
                     style={{ backgroundColor: bubbleBg }}
-                    className={`group relative max-w-[75%] rounded-lg px-2.5 pb-1 pt-1.5 text-[14.2px] leading-[19px] shadow transition-shadow ${
+                    className={`group relative max-w-[85%] rounded-lg px-2.5 pb-1 pt-1.5 text-[14.2px] leading-[19px] shadow transition-shadow ${
                       m.error ? "text-[#ffb4b4]" : ""
                     } ${firstOfGroup ? (m.role === "user" ? "rounded-tr-none" : "rounded-tl-none") : ""} ${
                       highlight === m.id ? "ring-2 ring-[#00a884]/70" : ""
@@ -584,7 +598,7 @@ export default function WhatsAppDemo() {
                       aria-label="Message options"
                       style={{ background: `radial-gradient(circle at 70% 30%, ${bubbleBg} 55%, transparent 75%)` }}
                       className={`absolute right-1 top-0.5 z-[5] flex h-6 w-7 items-start justify-end pr-1 text-[15px] text-[#aebac1] transition ${
-                        menuOpenHere ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                        menuOpenHere ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
                       ⌄
@@ -676,7 +690,7 @@ export default function WhatsAppDemo() {
                     </div>
                   </div>
                   {m.buttons && m.buttons.length > 0 && !m.deleted && (
-                    <div className={`mt-1 grid w-full max-w-[75%] gap-1 sm:max-w-[420px] ${m.buttons.length > 3 ? "sm:grid-cols-2" : ""}`}>
+                    <div className={`mt-1 grid w-full max-w-[85%] gap-1 ${m.buttons.length > 3 ? "grid-cols-2" : ""}`}>
                       {m.buttons.map((o) => (
                         <button
                           key={o.label}
@@ -756,7 +770,7 @@ export default function WhatsAppDemo() {
           )}
 
           {emojiOpen && (
-            <div className="grid grid-cols-8 gap-1 border-t border-[#222d34] bg-[#202c33] p-3 text-2xl sm:grid-cols-12">
+            <div className="grid grid-cols-8 gap-1 border-t border-[#222d34] bg-[#202c33] p-3 text-2xl">
               {EMOJIS.map((e) => (
                 <button
                   key={e}
@@ -777,25 +791,72 @@ export default function WhatsAppDemo() {
               e.preventDefault();
               send(draft);
             }}
-            className="flex items-center gap-2 bg-[#202c33] px-2 py-2.5 sm:px-3"
+            className="flex items-center gap-1.5 bg-[#0b141a] px-1.5 pb-2 pt-1.5"
           >
             <button
               type="button"
               onClick={() => openNode(homeNode, "Menu")}
               disabled={typing}
-              className="shrink-0 rounded-full border border-[#00a884]/50 px-2.5 py-1 text-[12px] font-medium text-[#00a884] transition hover:bg-[#00a884]/10 disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-full bg-[#1f2c34] text-[#00a884] transition hover:bg-[#2a3942] disabled:opacity-50"
               title="Open the main menu"
+              aria-label="Main menu"
             >
-              ☰ Menu
+              <span className="text-[15px] leading-none">☰</span>
+              <span className="text-[9px] font-medium leading-tight">Menu</span>
             </button>
+            <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#1f2c34] pl-3 pr-2.5">
             <button
               type="button"
               onClick={() => setEmojiOpen((v) => !v)}
-              className={`shrink-0 text-2xl ${emojiOpen ? "text-[#00a884]" : "text-[#8696a0]"}`}
+              className={`shrink-0 text-[22px] leading-none ${emojiOpen ? "text-[#00a884]" : "text-[#8696a0]"}`}
               aria-label="Emoji"
             >
               ☺
             </button>
+            {listening ? (
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 text-[15px] text-[#e9edef]">
+                {/* Red dot grows with your voice, so you can see the mic is hearing you */}
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 transition-transform duration-75"
+                  style={{ transform: `scale(${1 + dictation.level * 1.6})` }}
+                />
+                <span className={`min-w-0 flex-1 truncate ${dictation.liveText ? "" : "text-[#8696a0]"}`} dir="auto">
+                  {[draft.trim(), dictation.liveText].filter(Boolean).join(" ") ||
+                    (dictation.phase === "finishing" ? "Finishing…" : "Listening… speak now")}
+                </span>
+                {dictation.phase === "finishing" && <span className="shrink-0 text-xs text-[#8696a0]">Finishing…</span>}
+              </div>
+            ) : (
+              <input
+                ref={inputRef}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onPaste={(e) => {
+                  const file = [...e.clipboardData.files][0];
+                  if (file) {
+                    e.preventDefault();
+                    attachFile(file);
+                  }
+                }}
+                placeholder={pending ? "Add a message or question (optional)" : "Type a message"}
+                className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-[#e9edef] outline-none placeholder:text-[#8696a0]"
+              />
+            )}
+            {!listening && (
+              <select
+                value={voiceLang}
+                onChange={(e) => setVoiceLang(e.target.value)}
+                title="Voice typing language"
+                aria-label="Voice typing language"
+                className="shrink-0 cursor-pointer rounded-md bg-transparent py-1 text-xs text-[#8696a0] outline-none hover:text-[#e9edef]"
+              >
+                {VOICE_LANGS.map((l) => (
+                  <option key={l.code} value={l.code} className="bg-[#202c33] text-[#e9edef]">
+                    {l.short}
+                  </option>
+                ))}
+              </select>
+            )}
             <div className="relative shrink-0">
               <button
                 type="button"
@@ -803,14 +864,14 @@ export default function WhatsAppDemo() {
                   setAttachMenu((v) => !v);
                   setEmojiOpen(false);
                 }}
-                className={`text-2xl transition ${attachMenu ? "rotate-45 text-[#00a884]" : "text-[#8696a0] hover:text-[#e9edef]"}`}
+                className={`text-[22px] leading-none transition ${attachMenu ? "rotate-45 text-[#00a884]" : "text-[#8696a0] hover:text-[#e9edef]"}`}
                 aria-label="Attach a file"
                 title="Attach a document or photo"
               >
                 ＋
               </button>
               {attachMenu && (
-                <div className="absolute bottom-12 left-0 z-30 w-52 rounded-xl bg-[#233138] py-2 text-sm text-[#d1d7db] shadow-xl">
+                <div className="absolute bottom-10 right-0 z-30 w-52 rounded-xl bg-[#233138] py-2 text-sm text-[#d1d7db] shadow-xl">
                   {(
                     [
                       ["📄", "Document", "PDF, Word, TXT, CSV", docInputRef, "bg-[#7f66ff]"],
@@ -837,55 +898,12 @@ export default function WhatsAppDemo() {
               <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} />
               <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} />
             </div>
-            {listening ? (
-              <div className="flex min-w-0 flex-1 items-center gap-3 rounded-lg bg-[#2a3942] px-4 py-2.5 text-[15px] text-[#e9edef]">
-                {/* Red dot grows with your voice, so you can see the mic is hearing you */}
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 transition-transform duration-75"
-                  style={{ transform: `scale(${1 + dictation.level * 1.6})` }}
-                />
-                <span className={`min-w-0 flex-1 truncate ${dictation.liveText ? "" : "text-[#8696a0]"}`} dir="auto">
-                  {[draft.trim(), dictation.liveText].filter(Boolean).join(" ") ||
-                    (dictation.phase === "finishing" ? "Finishing…" : "Listening… speak now")}
-                </span>
-                {dictation.phase === "finishing" && <span className="shrink-0 text-xs text-[#8696a0]">Finishing…</span>}
-              </div>
-            ) : (
-              <input
-                ref={inputRef}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onPaste={(e) => {
-                  const file = [...e.clipboardData.files][0];
-                  if (file) {
-                    e.preventDefault();
-                    attachFile(file);
-                  }
-                }}
-                placeholder={pending ? "Add a message or question (optional)" : "Type a message"}
-                className="min-w-0 flex-1 rounded-lg bg-[#2a3942] px-4 py-2.5 text-[15px] text-[#e9edef] outline-none placeholder:text-[#8696a0]"
-              />
-            )}
-            {!listening && (
-              <select
-                value={voiceLang}
-                onChange={(e) => setVoiceLang(e.target.value)}
-                title="Voice typing language"
-                aria-label="Voice typing language"
-                className="hidden shrink-0 cursor-pointer rounded-md bg-transparent px-1 py-1 text-xs text-[#8696a0] outline-none hover:text-[#e9edef] sm:block"
-              >
-                {VOICE_LANGS.map((l) => (
-                  <option key={l.code} value={l.code} className="bg-[#202c33] text-[#e9edef]">
-                    {l.short}
-                  </option>
-                ))}
-              </select>
-            )}
+            </div>
             {(draft.trim() || pending) && !listening ? (
               <button
                 type="submit"
                 disabled={typing || (!!pending && !pending.ready)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white transition hover:bg-[#008069] disabled:opacity-50"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-white transition hover:bg-[#008069] disabled:opacity-50"
                 aria-label="Send"
               >
                 ➤
@@ -895,7 +913,7 @@ export default function WhatsAppDemo() {
                 type="button"
                 onClick={voiceTyping}
                 disabled={typing || dictation.phase === "finishing"}
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg transition disabled:opacity-60 ${
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg transition disabled:opacity-60 ${
                   listening ? "bg-red-500 text-white" : "bg-[#00a884] text-white hover:bg-[#008069]"
                 }`}
                 aria-label={dictation.phase === "listening" ? "Stop voice typing" : "Voice typing"}
@@ -917,8 +935,8 @@ export default function WhatsAppDemo() {
 
         {/* ---------- Contact info ---------- */}
         {showInfo && (
-          <aside className="hidden w-[320px] flex-col border-l border-[#222d34] bg-[#111b21] lg:flex">
-            <div className="flex h-[59px] items-center gap-4 bg-[#008069] px-4 text-white">
+          <aside className="absolute inset-0 z-30 flex flex-col bg-[#111b21]">
+            <div className="flex h-[58px] shrink-0 items-center gap-4 bg-[#008069] px-4 text-white">
               <button onClick={() => setShowInfo(false)} className="text-lg text-white" aria-label="Close">
                 ✕
               </button>
@@ -973,7 +991,10 @@ export default function WhatsAppDemo() {
           </div>
         )}
       </div>
-      <DemoScripts selected={focus} />
+      </PhoneFrame>
+      <div className="mt-8">
+        <DemoScripts selected={focus} />
+      </div>
     </DemoShell>
   );
 }
