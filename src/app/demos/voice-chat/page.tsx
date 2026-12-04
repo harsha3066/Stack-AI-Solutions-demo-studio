@@ -7,6 +7,7 @@ import { Transcript } from "@/components/Transcript";
 import { useVoiceConversation } from "@/components/useVoiceConversation";
 import { VoiceEngines } from "@/components/VoiceEngines";
 import { VoiceOrb } from "@/components/VoiceOrb";
+import { MuteButton } from "@/components/MuteButton";
 import { LANGUAGES, getScenario, scenariosFor } from "@/lib/scenarios";
 
 const SCENARIOS = scenariosFor("voice");
@@ -84,16 +85,19 @@ export default function VoiceChatDemo() {
             </div>
             <PoweredBy className="mt-1.5" />
           </div>
-          <VoiceOrb state={convo.state} level={convo.level} onClick={onOrbClick} />
+          <VoiceOrb state={convo.state} level={convo.level} muted={convo.muted} onClick={onOrbClick} />
           <div className="flex gap-2">
             {convo.state === "idle" ? (
               <button onClick={() => convo.start(scenario.greeting)} className="btn">
                 🎙️ {convo.turns.length ? "Resume conversation" : "Start conversation"}
               </button>
             ) : (
-              <button onClick={convo.stop} className="btn-ghost">
-                ■ Stop
-              </button>
+              <>
+                <MuteButton muted={convo.muted} onToggle={convo.toggleMute} />
+                <button onClick={convo.stop} className="btn-ghost">
+                  ■ Stop
+                </button>
+              </>
             )}
             {convo.turns.length > 0 && (
               <button onClick={convo.reset} className="btn-ghost">

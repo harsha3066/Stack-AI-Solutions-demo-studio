@@ -14,14 +14,17 @@ export function groqTtsEnabled() {
   return !!groqKey() && /^(on|true|1|yes)$/i.test(process.env.GROQ_TTS?.trim() ?? "");
 }
 
-/** `prompt`: vocabulary hint (names, places, terms) so Whisper spells them right; Whisper reads up to ~224 tokens. */
-export async function transcribe(audio: Blob, language?: string, prompt?: string): Promise<string> {
+/**
+ * `prompt`: vocabulary hint (names, places, terms) so Whisper spells them right; Whisper reads up to ~224 tokens.
+ * `model`: overrides the default model (the full whisper-large-v3 is used for Telugu and Hindi).
+ */
+export async function transcribe(audio: Blob, language?: string, prompt?: string, model?: string): Promise<string> {
   const key = groqKey();
   if (!key) throw new Error("Speech-to-text needs GROQ_API_KEY");
   const form = new FormData();
   const ext = audio.type.includes("mp4") ? "mp4" : audio.type.includes("ogg") ? "ogg" : audio.type.includes("wav") ? "wav" : "webm";
   form.append("file", audio, `speech.${ext}`);
-  form.append("model", process.env.GROQ_STT_MODEL?.trim() || "whisper-large-v3-turbo");
+  form.append("model", model || process.env.GROQ_STT_MODEL?.trim() || "whisper-large-v3-turbo");
   form.append("response_format", "json");
   form.append("temperature", "0");
   if (language && language !== "auto") form.append("language", language.split("-")[0]); // "auto" = let Whisper detect

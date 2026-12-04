@@ -8,6 +8,7 @@ import { Transcript } from "@/components/Transcript";
 import { type Turn, useVoiceConversation } from "@/components/useVoiceConversation";
 import { VoiceEngines } from "@/components/VoiceEngines";
 import { VoiceOrb } from "@/components/VoiceOrb";
+import { MuteButton } from "@/components/MuteButton";
 import type { CallSummary } from "@/lib/agent";
 import { formatClock, postJson } from "@/lib/client";
 import { LANGUAGES, getScenario, scenariosFor } from "@/lib/scenarios";
@@ -282,13 +283,24 @@ export default function VoiceAgentDemo() {
                 <VoiceOrb
                   state={convo.state}
                   level={convo.level}
+                  muted={convo.muted}
                   size={150}
                   // No tap-to-interrupt: the caller just starts talking and the agent stops to listen.
                   onClick={() => (convo.state === "idle" ? convo.start() : undefined)}
                 />
-                <button onClick={() => endCall()} className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-2xl">
-                  ✕
-                </button>
+                <div className="flex items-start gap-8">
+                  <MuteButton variant="round" muted={convo.muted} onToggle={convo.toggleMute} />
+                  <div className="flex flex-col items-center gap-1.5">
+                    <button
+                      onClick={() => endCall()}
+                      aria-label="End call"
+                      className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-2xl"
+                    >
+                      ✕
+                    </button>
+                    <span className="text-xs text-zinc-400">End call</span>
+                  </div>
+                </div>
               </>
             )}
 

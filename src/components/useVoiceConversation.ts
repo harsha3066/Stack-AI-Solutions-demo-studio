@@ -59,6 +59,11 @@ export function useVoiceConversation(opts: {
   const [mode, setMode] = useState<"live" | null>(null);
   const turnsRef = useRef<Turn[]>([]);
   const activeRef = useRef(false);
+  // Mute: the agent can't hear the caller (like the mute key on a phone). The call stays open.
+  const [muted, setMutedState] = useState(false);
+  const mutedRef = useRef(false);
+  const unmuteWaitRef = useRef<(() => void) | null>(null);
+  const stopWatchRef = useRef<(() => void) | null>(null);
   const thinkingRef = useRef(false);
   const genRef = useRef(0); // bumping this cancels any running listen loop
   const optsRef = useRef(opts);
@@ -182,7 +187,7 @@ export function useVoiceConversation(opts: {
 
   const listenAssembly = useCallback(async (): Promise<string> => {
     await ensureStream();
-    assembly.setMuted(false);
+    assembly.setMuted(mutedRef.current);
     bargedRef.current = false;
     return new Promise<string>((resolve) => {
       waiterRef.current = resolve;
@@ -237,9 +242,9 @@ export function useVoiceConversation(opts: {
       let stopWatching: (() => void) | null = null;
       if (useAssembly) {
         // Connect in parallel (first line of the call) so speaking doesn't wait for the connection.
-        assembly.setMuted(false);
+        assembly.setMuted(mutedRef.current);
         void ensureStream().catch(() => {});
-      } else if (speech.sttSupported) {
+      } else if (speech.sttSupported && !mutedRef.current) {
         // Other languages (e.g. Telugu): a separate watcher notices the caller talking over the agent.
         stopWatching = watchBargeIn({
           lang: optsRef.current.language,
@@ -252,8 +257,10 @@ export function useVoiceConversation(opts: {
           },
         });
       }
+      stopWatchRef.current = stopWatching;
       await speech.speak(text, (f) => showSpoken(f));
       stopWatching?.();
+      stopWatchRef.current = null;
       agentSpeakingRef.current = false;
       agentEndedAtRef.current = Date.now();
       const last = turnsRef.current.at(-1);
@@ -315,6 +322,14 @@ export function useVoiceConversation(opts: {
     let silent = 0;
     while (alive()) {
       setState("listening");
+      if (mutedRef.current) {
+        // Muted: wait for unmute (or the end of the call) without listening or counting silence.
+        await new Promise<void>((resolve) => {
+          unmuteWaitRef.current = resolve;
+        });
+        if (!alive()) return;
+        continue;
+      }
       let heard = "";
       try {
         heard = useAssembly ? await listenAssembly() : await speech.listen();
@@ -332,6 +347,7 @@ export function useVoiceConversation(opts: {
         break;
       }
       if (!alive()) return;
+      if (mutedRef.current) continue; // muted while listening: drop what was half-heard
       if (!heard) {
         if (++silent >= 3) {
           activeRef.current = false; // pause after ~3 silent attempts
@@ -392,8 +408,41 @@ export function useVoiceConversation(opts: {
     activeRef.current = false;
     speech.stopAll();
     stopAssembly();
+    unmuteWaitRef.current?.();
+    unmuteWaitRef.current = null;
+    mutedRef.current = false; // a new conversation starts unmuted
+    setMutedState(false);
     setState("idle");
   }, [speech, stopAssembly]);
+
+  /** Mute or unmute the caller's microphone. While muted the agent hears nothing, and the call stays open. */
+  const setMuted = useCallback(
+    (m: boolean) => {
+      mutedRef.current = m;
+      setMutedState(m);
+      if (m) {
+        assembly.setMuted(true);
+        // Drop anything half-heard, and release a pending turn (the loop then waits for unmute).
+        if (mergeTimerRef.current) clearTimeout(mergeTimerRef.current);
+        mergeTimerRef.current = null;
+        bufferRef.current = "";
+        bargeWordsRef.current = "";
+        setLiveText("");
+        const waiter = waiterRef.current;
+        waiterRef.current = null;
+        waiter?.("");
+        speech.cancelListen();
+        stopWatchRef.current?.();
+        stopWatchRef.current = null;
+      } else {
+        if (streamLiveRef.current) assembly.setMuted(false);
+        unmuteWaitRef.current?.();
+        unmuteWaitRef.current = null;
+      }
+    },
+    [assembly, speech],
+  );
+  const toggleMute = useCallback(() => setMuted(!mutedRef.current), [setMuted]);
 
   /** Cut the agent off mid-sentence; the loop continues by listening. */
   const interrupt = useCallback(() => speech.stopSpeaking(), [speech]);
@@ -437,8 +486,10 @@ export function useVoiceConversation(opts: {
     turns,
     error: error ?? assembly.error,
     mode,
-    interim: useAssembly ? liveText : speech.interim,
-    level: useAssembly ? assembly.level : speech.level,
+    interim: muted ? "" : useAssembly ? liveText : speech.interim,
+    level: muted ? 0 : useAssembly ? assembly.level : speech.level,
+    muted,
+    toggleMute,
     engines: useAssembly ? { ...speech.engines, stt: "assemblyai" as const } : speech.engines,
     voiceNotice: speech.voiceNotice,
     sttSupported: useAssembly || speech.sttSupported,

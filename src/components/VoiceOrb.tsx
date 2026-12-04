@@ -14,13 +14,17 @@ export function VoiceOrb({
   onClick,
   size = 220,
   level = 0,
+  muted = false,
 }: {
   state: VoiceState;
   onClick?: () => void;
   size?: number;
   /** Live mic loudness 0..1, makes the orb react to your voice. */
   level?: number;
+  /** The caller's mic is muted: the orb says so instead of "Listening…". */
+  muted?: boolean;
 }) {
+  const label = muted && state !== "idle" ? "Muted" : LABEL[state];
   const gradient =
     state === "listening"
       ? "from-brand-200 via-brand-400 to-brand-700"
@@ -33,11 +37,11 @@ export function VoiceOrb({
     <div className="flex flex-col items-center gap-5">
       <button
         onClick={onClick}
-        aria-label={LABEL[state]}
+        aria-label={label}
         className="relative flex items-center justify-center rounded-full outline-none"
         style={{ width: size, height: size }}
       >
-        {(state === "listening" || state === "speaking") && (
+        {(state === "speaking" || (state === "listening" && !muted)) && (
           <>
             <span className={`orb-ring absolute inset-0 rounded-full bg-gradient-to-br ${gradient} opacity-40`} />
             <span
@@ -51,7 +55,10 @@ export function VoiceOrb({
         )}
         <span
           className="relative block h-full w-full transition-transform duration-75"
-          style={{ transform: state === "listening" ? `scale(${1 + Math.min(level, 1) * 0.18})` : undefined }}
+          style={{
+            transform: state === "listening" && !muted ? `scale(${1 + Math.min(level, 1) * 0.18})` : undefined,
+            opacity: muted && state === "listening" ? 0.45 : undefined,
+          }}
         >
         <span
           className={`relative block h-full w-full rounded-full bg-gradient-to-br ${gradient} shadow-[0_0_80px_-10px] shadow-brand-500/60 orb-${state}`}
@@ -60,7 +67,7 @@ export function VoiceOrb({
         </span>
         </span>
       </button>
-      <div className="text-sm font-medium text-zinc-300">{LABEL[state]}</div>
+      <div className="text-sm font-medium text-zinc-300">{label}</div>
     </div>
   );
 }

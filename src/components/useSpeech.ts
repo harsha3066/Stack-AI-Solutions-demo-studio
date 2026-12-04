@@ -464,6 +464,15 @@ export function useSpeech(lang: string, gender: VoiceGender = "female", scenario
     [fetchVoice, speakBrowser, stopSpeaking],
   );
 
+  /** Stops listening (drops what was heard so far) without stopping the voice. Used by the mute button. */
+  const cancelListen = useCallback(() => {
+    cancelListenRef.current?.();
+    recRef.current?.abort();
+    recRef.current = null;
+    setInterim("");
+    setLevel(0);
+  }, []);
+
   const stopAll = useCallback(() => {
     cancelListenRef.current?.();
     recRef.current?.abort();
@@ -493,6 +502,7 @@ export function useSpeech(lang: string, gender: VoiceGender = "female", scenario
     fetchVoice,
     stopSpeaking,
     stopAll,
+    cancelListen,
     interim,
     level,
     engines,
