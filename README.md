@@ -8,7 +8,7 @@ Live demos the sales team can show to clients:
 | AI Voice Chat | `/demos/voice-chat` | Hands-free voice assistant with animated orb, live transcript, English / Hindi / Telugu |
 | AI Call Agents | `/demos/voice-agent` | **Inbound** (AI receptionist answers your call) and **outbound** (AI calls the customer: reminders, lead qualification, payment reminders, feedback) with ringing, call timer and an automatic **AI call summary / CRM notes** |
 | Email Summarizer | `/demos/email` | **Sample inbox or your own mailbox** (Sign in with Google, or any IMAP mailbox; read-only), paste or upload `.eml`. Summary, key points, action items, deadlines, priority, category, **phishing check**; **3 reply suggestions** per email; **write an email or a reply from your notes**; tone (formal, friendly, informal, polite but firm, apologetic, enthusiastic) and length (short, medium, detailed); drafts open in Gmail or your mail app (nothing is sent automatically). **Summarize whole inbox** gives a daily digest. Runs on Claude Haiku 5.5 when `ANTHROPIC_API_KEY` is set |
-| Document Extractor & Analyzer | `/demos/document` | Upload PDF / Word / TXT or a photo. With `ANTHROPIC_API_KEY`, **Claude Haiku 5.5 reads the whole document** (every page of a PDF, tables, layout and scanned pages; structured output). You get: what it is about, what is inside section by section (with pages), the key points to pay attention to, key fields, tables, arithmetic checks, risks and insights, Q&A over the full text (prompt-cached) with page citations, JSON / CSV export, and ✕ to remove the file. Without a Claude key it falls back to Groq, which reads only the first part of long files. Five fictional samples in `public/samples/` |
+| Document Extractor & Analyzer | `/demos/document` | Upload PDF / Word / TXT or a photo. With `ANTHROPIC_API_KEY`, **Claude Haiku 5.5 reads the whole document** (every page of a PDF, tables, layout and scanned pages; structured output). You get: what it is about, what is inside section by section (with pages), the key points to pay attention to, key fields, tables, arithmetic checks and insights, Q&A over the full text (prompt-cached) with page citations, JSON / CSV export, and ✕ to remove the file. Without a Claude key it falls back to Groq, which reads only the first part of long files. Five fictional samples in `public/samples/` |
 
 All businesses in the scenarios are fictional sample data.
 
@@ -70,7 +70,7 @@ src/
     claudeLlm.ts                Claude chat engine (tools, photos) used by WhatsApp, voice and calls
     aiEngine.ts                 Which engine is live (status badge)
     emailAi.ts                  email summary + inbox digest (JSON from the LLM)
-    docAi.ts                    document extraction, checks, risks and Q&A
+    docAi.ts                    document extraction, checks, insights and Q&A
     agent.ts                    System prompts, demo-mode replies, call summaries
     scenarios.ts                All personas and their knowledge
 ```

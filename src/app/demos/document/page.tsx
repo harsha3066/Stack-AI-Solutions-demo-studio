@@ -1,13 +1,15 @@
 "use client";
 
 // Document Extractor & Analyzer: upload a PDF, Word file, text file or a photo/scan of a document.
-// The AI detects the type, extracts key fields and tables, checks the numbers, lists insights and risks,
+// The AI detects the type, extracts key fields and tables, checks the numbers, lists insights,
 // and answers questions about it. Results can be downloaded as JSON or CSV.
 
-import { Fragment, type ReactNode, useRef, useState } from "react";
+import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import { DemoShell, useStatus } from "@/components/DemoShell";
+import { FormattedDoc, basicLayout, combineLayouts } from "@/components/FormattedDoc";
 import { postJson } from "@/lib/client";
 import type { DocAnalysis } from "@/lib/docAi";
+import type { DocLayout } from "@/lib/docLayout";
 
 const DOC_TYPES = ["Auto-detect", "Invoice / bill", "Contract / agreement", "Resume / CV", "Bank statement", "Medical / lab report", "Purchase order", "Report / policy"];
 const LANGS = ["English", "Hindi", "Telugu"];
@@ -44,11 +46,6 @@ function fileToBase64(file: File): Promise<string> {
 }
 type QA = { role: "user" | "assistant"; content: string };
 
-const RISK_STYLE: Record<DocAnalysis["risks"][number]["level"], string> = {
-  high: "border-red-400/40 bg-red-500/10 text-red-200",
-  medium: "border-amber-400/40 bg-amber-500/10 text-amber-100",
-  low: "border-mist bg-fog text-fg-muted",
-};
 
 /** Resizes a photo to at most 1600 px and returns a JPEG data URL (small enough for the vision model). */
 async function photoToDataUrl(file: File): Promise<string> {
@@ -91,7 +88,12 @@ export default function DocumentDemo() {
   const [result, setResult] = useState<DocAnalysis | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
-  const [showText, setShowText] = useState(false);
+  const [view, setView] = useState<"extractor" | "analyzer">("analyzer");
+  const [copied, setCopied] = useState(false);
+  const [textMode, setTextMode] = useState<"formatted" | "plain">("formatted");
+  const [layout, setLayout] = useState<DocLayout | null>(null);
+  const [layoutState, setLayoutState] = useState<"idle" | "working" | "done" | "failed">("idle");
+  const layoutRun = useRef(0);
   const [qa, setQa] = useState<QA[]>([]);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
@@ -102,6 +104,42 @@ export default function DocumentDemo() {
 
   const busy = phase === "reading" || phase === "analyzing";
   const docText = doc?.text ?? result?.readText ?? "";
+  const showTabs = !!doc || busy;
+  const basic = useMemo(() => (docText ? basicLayout(docText) : null), [docText]);
+  const shownLayout = basic ? combineLayouts(layout, basic) : null;
+
+  function resetLayout() {
+    layoutRun.current++;
+    setLayout(null);
+    setLayoutState("idle");
+  }
+
+  /** Asks the AI to lay the text out (headings, fields, tables); the basic layout shows until it arrives. */
+  async function structure(name: string, text: string) {
+    const run = ++layoutRun.current;
+    setLayout(null);
+    if (!claude) return setLayoutState("failed");
+    setLayoutState("working");
+    try {
+      const l = await postJson<DocLayout>("/api/document-layout", { name, text });
+      if (run !== layoutRun.current) return;
+      setLayout(l);
+      setLayoutState("done");
+    } catch {
+      if (run !== layoutRun.current) return;
+      setLayoutState("failed");
+    }
+  }
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(docText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError("Couldn't copy to the clipboard.");
+    }
+  }
 
   async function analyze(d: LoadedDoc, typeHint = hint) {
     const run = ++runRef.current;
@@ -122,6 +160,8 @@ export default function DocumentDemo() {
       if (run !== runRef.current) return;
       setResult(r);
       setPhase("done");
+      // Photos and scans have no text layer: lay out the text the AI read instead.
+      if (!d.text && r.readText) void structure(d.name, r.readText);
     } catch (err) {
       if (run !== runRef.current) return;
       setError((err as Error).message);
@@ -132,12 +172,12 @@ export default function DocumentDemo() {
   /** ✕: forget the file and its analysis. */
   function removeDoc() {
     runRef.current++;
+    resetLayout();
     if (doc) URL.revokeObjectURL(doc.url);
     setDoc(null);
     setResult(null);
     setQa([]);
     setQuestion("");
-    setShowText(false);
     setError(null);
     setPhase("idle");
   }
@@ -151,7 +191,7 @@ export default function DocumentDemo() {
     const run = ++runRef.current;
     setPhase("reading");
     setResult(null);
-    setShowText(false);
+    resetLayout();
     try {
       let d: LoadedDoc;
       const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
@@ -172,6 +212,7 @@ export default function DocumentDemo() {
       }
       if (run !== runRef.current) return;
       setDoc(d);
+      if (d.text) void structure(d.name, d.text); // runs alongside the analysis
       await analyze(d, typeHint);
     } catch (err) {
       setError((err as Error).message);
@@ -237,7 +278,7 @@ export default function DocumentDemo() {
   return (
     <DemoShell
       title="Document Extractor & Analyzer"
-      subtitle="Upload an invoice, contract, resume, bank statement, lab report or a photo of any document. The AI extracts the key fields and tables, checks the numbers, flags risks and answers your questions."
+      subtitle="Upload an invoice, contract, resume, bank statement, lab report or a photo of any document. The AI extracts the key fields and tables, checks the numbers and answers your questions."
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
         {/* ---------- Left: upload ---------- */}
@@ -338,21 +379,9 @@ export default function DocumentDemo() {
                   ✕
                 </button>
               </div>
-              <div className="mt-3 flex gap-2">
-                <button onClick={() => analyze(doc)} disabled={busy} className="btn-ghost flex-1 py-1.5 text-sm">
-                  ↻ Analyse again
-                </button>
-                {docText && (
-                  <button onClick={() => setShowText((v) => !v)} className="btn-ghost flex-1 py-1.5 text-sm">
-                    {showText ? "Hide text" : "View text"}
-                  </button>
-                )}
-              </div>
-              {showText && docText && (
-                <pre className="mt-3 max-h-[360px] overflow-y-auto whitespace-pre-wrap rounded-lg bg-night/60 p-3 font-mono text-[11.5px] leading-relaxed text-fg-muted">
-                  {docText}
-                </pre>
-              )}
+              <button onClick={() => analyze(doc)} disabled={busy} className="btn-ghost mt-3 w-full py-1.5 text-sm">
+                ↻ Analyse again
+              </button>
             </div>
           )}
         </aside>
@@ -366,19 +395,142 @@ export default function DocumentDemo() {
             </div>
           )}
 
-          {phase === "idle" && !result && (
+          {showTabs && (
+            <div className="card flex gap-1 p-1.5" role="tablist">
+              {(
+                [
+                  { id: "extractor", label: "📝 Extractor", working: phase === "reading" },
+                  { id: "analyzer", label: "🔍 Analyzer", working: busy },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  role="tab"
+                  aria-selected={view === t.id}
+                  onClick={() => setView(t.id)}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
+                    view === t.id ? "bg-brand-700 text-white" : "text-fg-muted hover:bg-white/[0.04] hover:text-fg"
+                  }`}
+                >
+                  {t.label}
+                  {t.working && <span className="h-2 w-2 animate-pulse rounded-full bg-brand-300" />}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* ---------- Extractor: the document's text ---------- */}
+          {showTabs && view === "extractor" && (
+            <div className="card p-5">
+              {phase === "reading" ? (
+                <div className="space-y-3">
+                  <div className="text-sm text-fg-muted">Extracting text…</div>
+                  <div className="shimmer h-64 rounded-lg" />
+                </div>
+              ) : docText ? (
+                <>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="text-lg font-semibold tracking-tight text-fg">Extracted text</div>
+                      <div className="text-xs text-fg-faint">
+                        {[
+                          doc?.pages ? `${doc.pages} page${doc.pages > 1 ? "s" : ""}` : null,
+                          `${docText.trim().split(/\s+/).length.toLocaleString()} words`,
+                          `${docText.length.toLocaleString()} characters`,
+                          !doc?.text ? "read by AI" : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button onClick={copyText} className="btn-ghost py-1.5 text-sm">
+                        {copied ? "✓ Copied" : "⧉ Copy"}
+                      </button>
+                      <button
+                        onClick={() => download(`${(doc?.name ?? "document").replace(/\.[^.]+$/, "")}-text.txt`, docText, "text/plain")}
+                        className="btn-ghost py-1.5 text-sm"
+                      >
+                        ⬇ TXT
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-mist/70 py-3">
+                    <div className="flex rounded-lg border border-mist p-0.5" role="tablist" aria-label="Text view">
+                      {(
+                        [
+                          { id: "formatted", label: "Formatted" },
+                          { id: "plain", label: "Plain text" },
+                        ] as const
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          role="tab"
+                          aria-selected={textMode === m.id}
+                          onClick={() => setTextMode(m.id)}
+                          className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                            textMode === m.id ? "bg-white/[0.08] text-fg" : "text-fg-faint hover:text-fg"
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                    {textMode === "formatted" && (
+                      <span className="flex items-center gap-2 text-xs text-fg-faint">
+                        {layoutState === "working" ? (
+                          <>
+                            <span className="h-2 w-2 animate-pulse rounded-full bg-brand-300" />
+                            Rebuilding tables and layout with AI…
+                          </>
+                        ) : layoutState === "done" ? (
+                          <>
+                            <span className="text-brand-300">✨</span>
+                            Layout rebuilt by AI · wording unchanged
+                            {layout?.skipped.length ? ` · ${layout.skipped.length} long page${layout.skipped.length > 1 ? "s" : ""} in basic layout` : ""}
+                          </>
+                        ) : layoutState === "failed" ? (
+                          "Basic layout"
+                        ) : null}
+                      </span>
+                    )}
+                  </div>
+                  {textMode === "formatted" && shownLayout ? (
+                    <div className={`mt-4 transition-opacity ${layoutState === "working" ? "opacity-80" : ""}`}>
+                      <FormattedDoc layout={shownLayout} />
+                    </div>
+                  ) : (
+                    <pre className="mt-4 max-h-[75vh] overflow-y-auto whitespace-pre-wrap rounded-lg bg-night/60 p-4 font-mono text-[12px] leading-relaxed text-fg-muted">
+                      {docText}
+                    </pre>
+                  )}
+                </>
+              ) : (
+                <div className="flex min-h-[240px] flex-col items-center justify-center gap-2 text-center">
+                  <span className="text-3xl">📝</span>
+                  <p className="max-w-md text-sm text-fg-muted">
+                    {busy
+                      ? "This file has no text layer (a photo or scan). The AI is reading it now, and its text will appear here when the analysis finishes."
+                      : "No text could be extracted from this file."}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {!showTabs && phase === "idle" && !result && (
             <div className="card flex min-h-[420px] flex-col items-center justify-center gap-3 p-8 text-center">
               <span className="text-4xl">🔍</span>
               <h2 className="text-xl font-semibold text-fg">Extract, check and understand any document</h2>
               <p className="max-w-lg text-sm text-fg-muted">
                 Upload a file or pick a sample. You&apos;ll get what the document is about, what&apos;s inside section by section, the key
-                points to pay attention to, the key fields and tables, automatic checks (do the totals add up?), red flags, and a chat to ask
+                points to pay attention to, the key fields and tables, automatic checks (do the totals add up?), insights, and a chat to ask
                 anything about it.
               </p>
             </div>
           )}
 
-          {busy && (
+          {busy && view === "analyzer" && (
             <div className="card space-y-3 p-5">
               <div className="text-sm text-fg-muted">
                 {phase === "reading"
@@ -393,7 +545,7 @@ export default function DocumentDemo() {
             </div>
           )}
 
-          {result && phase === "done" && (
+          {result && phase === "done" && view === "analyzer" && (
             <>
               <div className="card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -499,20 +651,6 @@ export default function DocumentDemo() {
                               <span className="text-fg">{c.label}</span>
                               {c.note && <span className="block text-xs text-fg-muted">{c.note}</span>}
                             </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {result.risks.length > 0 && (
-                    <div className="card p-5">
-                      <div className="mb-3 font-semibold text-fg">Risks & red flags</div>
-                      <ul className="space-y-2">
-                        {result.risks.map((r, i) => (
-                          <li key={i} className={`rounded-lg border px-3 py-2 text-sm ${RISK_STYLE[r.level]}`}>
-                            <span className="mr-2 text-[10px] font-bold uppercase tracking-wider">{r.level}</span>
-                            {r.text}
                           </li>
                         ))}
                       </ul>

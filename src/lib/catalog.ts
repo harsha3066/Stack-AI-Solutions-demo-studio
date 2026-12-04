@@ -35,7 +35,7 @@ export const LIVE_DEMOS = [
     href: "/demos/document",
     icon: "📄",
     title: "Document Extractor & Analyzer",
-    pitch: "Invoices, contracts, resumes, statements and reports turned into clean data, with checks, red flags and Q&A.",
+    pitch: "Invoices, contracts, resumes, statements and reports turned into clean data, with checks, insights and Q&A.",
     tags: ["Invoices", "Contracts", "Resumes", "Photos & scans"],
     accent: "from-brand-600/20 to-transparent",
   },

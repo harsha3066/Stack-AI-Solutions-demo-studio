@@ -1,6 +1,6 @@
 // Server-only: the Document Extractor & Analyzer.
 //   analyzeDocument -> what the document is about, what's inside (section by section), the key points to pay
-//                      attention to, key fields and tables, arithmetic checks, insights and risks
+//                      attention to, key fields and tables, arithmetic checks and insights
 //   askDocument     -> answers a question about the document, citing pages
 //
 // Engine: Claude Haiku 5.5 when ANTHROPIC_API_KEY is set. It reads the WHOLE document: PDFs are sent as PDFs
@@ -28,7 +28,6 @@ export type DocAnalysis = {
   tables: { title: string; columns: string[]; rows: string[][] }[];
   checks: { label: string; ok: boolean; note: string }[];
   insights: string[];
-  risks: { level: "high" | "medium" | "low"; text: string }[];
   /** Text read from a photo or scan, so follow-up questions can use it. */
   readText?: string;
   /** Which engine read the document, and how much of it. */
@@ -49,7 +48,7 @@ const anthropic = () => (client ??= new Anthropic()); // reads ANTHROPIC_API_KEY
 
 const TYPE_GUIDE = `What to extract by type (8 to 20 fields):
 - Invoice / bill / purchase order: vendor, buyer, number, dates (issue, due), GSTIN/PAN, payment terms, bank details, subtotal, each tax, total, amount in words. Table: line items. Checks: line items add up to subtotal, tax % applied correctly, subtotal + tax = total, due date present.
-- Contract / agreement: parties, type, start date, term, rent/fees, deposit, escalation, notice period, lock-in, renewal, termination, penalties, jurisdiction, signatures. Risks: one-sided clauses, missing clauses, unusual penalties. Checks: dates consistent, signatures present.
+- Contract / agreement: parties, type, start date, term, rent/fees, deposit, escalation, notice period, lock-in, renewal, termination, penalties, jurisdiction, signatures. Checks: dates consistent, signatures present.
 - Resume / CV: name, current role, total experience, location, skills, education, certifications, notice period. Table: work history (company, role, years). Insights: strengths and gaps. Do not extract phone numbers or email addresses.
 - Bank statement: account holder, bank, period, opening and closing balance, total credits, total debits. Table: largest transactions. Checks: opening + credits - debits = closing. Insights: recurring payments, unusual items.
 - Medical / lab report: patient name, age, date, lab, tests with value, unit and reference range (as a table), out-of-range results. Never diagnose; say results should be discussed with a doctor.
@@ -68,7 +67,7 @@ Produce:
 - fields: key facts as label/value pairs, values copied exactly as written.
 - tables: important tables (line items, transactions, test results, schedules), up to 40 rows each.
 - checks: arithmetic and consistency checks you can do (show the numbers in "note").
-- insights: up to 6 useful observations. risks: risks, red flags or missing items, each high, medium or low.
+- insights: up to 6 useful observations.
 ${TYPE_GUIDE}
 Rules: use only what is in the document and never invent anything; leave a field out if it is not in the document (never write "N/A"); keep field values in the document's language; write everything else in ${language}. Use empty lists when there is nothing to report.`;
 }
@@ -86,7 +85,6 @@ const Analysis = z.object({
   tables: z.array(z.object({ title: z.string(), columns: z.array(z.string()), rows: z.array(z.array(z.string())) })),
   checks: z.array(z.object({ label: z.string(), ok: z.boolean(), note: z.string() })),
   insights: z.array(z.string()),
-  risks: z.array(z.object({ level: z.enum(["high", "medium", "low"]), text: z.string() })),
   readText: z.string(),
 });
 
@@ -165,7 +163,7 @@ const GROQ_TEXT_BUDGET = 14_000;
 
 function groqPrompt(hint: string, language: string, fromImage: boolean) {
   return `${instructions(hint, language)}
-Return ONLY a JSON object with these keys: docType, title, summary, overview, contents [{section, pages, summary}], keyPoints [{point, why, pages}], fields [{label, value}], tables [{title, columns, rows}], checks [{label, ok, note}], insights [], risks [{level, text}]${fromImage ? ', readText ("all the text you can read in the image")' : ""}.`;
+Return ONLY a JSON object with these keys: docType, title, summary, overview, contents [{section, pages, summary}], keyPoints [{point, why, pages}], fields [{label, value}], tables [{title, columns, rows}], checks [{label, ok, note}], insights []${fromImage ? ', readText ("all the text you can read in the image")' : ""}.`;
 }
 
 async function analyzeWithGroq(input: AnalyzeInput, language: string, hint: string): Promise<DocAnalysis> {
@@ -234,9 +232,6 @@ function finish(parsed: Partial<DocAnalysis>): DocAnalysis {
       .filter((c) => c && c.label)
       .map((c) => ({ label: str(c.label), ok: !!c.ok, note: str(c.note) })),
     insights: list<string>(parsed.insights, 6).map(str),
-    risks: list<DocAnalysis["risks"][number]>(parsed.risks, 10)
-      .filter((r) => r && r.text)
-      .map((r) => ({ level: (["high", "medium", "low"] as const).includes(r.level) ? r.level : "medium", text: str(r.text) })),
     readText: str(parsed.readText).trim() || undefined,
     engine: str(parsed.engine),
     coverage: str(parsed.coverage),
